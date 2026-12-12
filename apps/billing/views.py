@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -56,7 +56,16 @@ def _payment_form(request, form=None):
 
 
 def _enrollment_payloads():
-    return {str(item.pk): enrollment_payload(item) for item in payable_enrollments()}
+    latest_payment = Payment.objects.filter(
+        enrollment_id=OuterRef("pk"), status=Payment.Status.COMPLETED
+    ).order_by("-paid_on", "-pk")
+    enrollments = payable_enrollments().annotate(
+        previous_note=Subquery(latest_payment.values("note")[:1])
+    )
+    return {
+        str(item.pk): {**enrollment_payload(item), "previous_note": item.previous_note or ""}
+        for item in enrollments
+    }
 
 
 def _payment_list_response(request, form=None, open_form_modal=False):

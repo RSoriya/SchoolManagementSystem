@@ -15,6 +15,11 @@
         <button type="button" class="btn-quiet" data-modal-close aria-label="បិទ">✕</button>
       </div>
     </div>
+    {% if view_receipt.payment.note %}
+      <p class="no-print mb-4 text-sm text-slate-700 break-words" data-payment-note>
+        <strong>កំណត់ចំណាំ៖</strong> <span data-no-i18n style="overflow-wrap: anywhere;">{{ view_receipt.payment.note }}</span>
+      </p>
+    {% endif %}
     <div class="rounded-2xl border border-slate-100 bg-slate-50 print:border-0 print:bg-white">
       {% if view_receipt %}
         {% include "billing/includes/receipt_sheet.html" with receipt=view_receipt payment=view_receipt.payment compact=True %}

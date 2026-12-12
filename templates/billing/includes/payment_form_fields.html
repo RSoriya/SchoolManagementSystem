@@ -103,6 +103,9 @@
     <div>
       <label class="mb-2 block font-semibold text-slate-700" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
       {{ form.note }}
+      <p class="mt-1.5 text-sm text-slate-500 break-words" data-previous-note hidden>
+        កំណត់ចំណាំពីការបង់លើកមុន៖ <span></span>
+      </p>
       {% for error in form.note.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
     </div>
   </div>

@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -220,9 +221,17 @@ class BillingTests(TestCase):
                 "scholarship_amount": "0",
                 "method": self.cash.pk,
                 "period_label": "សីហា 2026",
+                "from_modal": "1",
+                "note": "បានបង់ <A>",
             },
         )
         payment = Payment.objects.get()
+        self.assertEqual(payment.note, "បានបង់ <A>")
+        receipt = self.client.get(payment.receipt.get_absolute_url())
+        self.assertContains(receipt, "បានបង់ &lt;A&gt;")
+        listing = self.client.get(reverse("billing:payment_list"), {"enrollment": self.enrollment.pk})
+        self.assertEqual(listing.context["enrollment_payloads"][str(self.enrollment.pk)]["previous_note"], payment.note)
+        self.assertFalse(listing.context["form"]["note"].value())
         self.assertRedirects(response, payment.receipt.get_absolute_url())
         year = today.year
         self.assertEqual(payment.receipt.receipt_number, f"RCP-{year}-000001")
@@ -277,6 +286,24 @@ class BillingTests(TestCase):
         self.assertContains(response, "data-receipt-print")
         self.assertNotContains(response, "/print/")
         self.assertIn("/payments/", payment.receipt.get_absolute_url())
+        self.assertNotContains(response, "data-receipt-note")
+        self.assertNotContains(response, "data-payment-note")
+
+    def test_note_in_list_modal_and_printable_receipt(self):
+        payment = self._pay(note="ខែវិច្ឆិកា <A>")
+        escaped = "ខែវិច្ឆិកា &lt;A&gt;"
+        listing = self.client.get(reverse("billing:payment_list"))
+        self.assertContains(listing, '<th scope="col">កំណត់ចំណាំ</th>')
+        self.assertContains(listing, escaped, count=1)
+        popup = self.client.get(payment.receipt.get_absolute_url())
+        self.assertContains(popup, "data-payment-note")
+        self.assertContains(popup, "data-receipt-note")
+        self.assertContains(popup, escaped, count=3)
+        printable = render_to_string(
+            "billing/receipt_print.html", {"receipt": payment.receipt, "payment": payment}
+        )
+        self.assertEqual(printable.count(escaped), 1)
+        self.assertNotIn(payment.note, printable)
 
     def test_print_url_opens_popup_instead_of_separate_page(self):
         payment = self._pay()

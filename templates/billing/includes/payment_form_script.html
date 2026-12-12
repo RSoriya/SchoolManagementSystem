@@ -22,6 +22,9 @@
 
     const applyEnrollment = (overwrite = false) => {
       const data = payloads[enrollment.value];
+      const previousNote = form.querySelector("[data-previous-note]");
+      previousNote.querySelector("span").textContent = data?.previous_note || "";
+      previousNote.hidden = !data?.previous_note;
       const currencyLabel = form.querySelector("[data-currency-label]");
       const feeLabel = form.querySelector("[data-fee-label]");
       const paidLabel = form.querySelector("[data-paid-label]");

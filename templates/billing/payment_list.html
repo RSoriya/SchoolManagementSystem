@@ -47,6 +47,7 @@
               <th>វិធីបង់</th>
               <th>បង្កាន់ដៃ</th>
               <th>ស្ថានភាព</th>
+              <th scope="col">កំណត់ចំណាំ</th>
               <th class="text-right">សកម្មភាព</th>
             </tr>
           </thead>
@@ -81,6 +82,9 @@
                   {% endif %}
                 </td>
                 <td>
+                  <div class="text-sm" style="min-width: 10rem; max-width: 18rem; white-space: normal; overflow-wrap: anywhere;" data-no-i18n>{{ payment.note|default:"—" }}</div>
+                </td>
+                <td>
                   <div class="flex justify-end gap-2">
                     {% if payment.receipt %}
                       <a href="{{ payment.receipt.get_absolute_url }}" class="btn-quiet">បង្កាន់ដៃ</a>
@@ -98,7 +102,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="9" class="py-16 text-center text-slate-400">មិនទាន់មានការបង់ប្រាក់។</td>
+                <td colspan="10" class="py-16 text-center text-slate-400">មិនទាន់មានការបង់ប្រាក់។</td>
               </tr>
             {% endfor %}
           </tbody>
