@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,6 +20,8 @@ from apps.notifications.services import (
     telegram_configured,
     telegram_credentials,
 )
+
+from apps.students.cards import PreviewStudent, card_page_context, preview_enrollment
 
 from .backup import backup_records, keep_days
 from .forms import PaymentMethodForm, SchoolSettingsForm
@@ -90,6 +95,44 @@ def school_settings(request):
         messages.success(request, "បានរក្សាទុកការកំណត់សាលា។")
         return redirect("core:settings")
     return render(request, "core/settings.html", _settings_context(form))
+
+
+def _preview_school(request):
+    school = get_school_settings()
+    for name in ("school_name", "tagline", "address", "phone", "email", "page"):
+        if name in request.GET:
+            setattr(school, name, request.GET.get(name, "").strip())
+    for name in ("card_start_date", "card_end_date"):
+        if name not in request.GET:
+            continue
+        raw = request.GET.get(name, "").strip()
+        if not raw:
+            setattr(school, name, None)
+            continue
+        try:
+            setattr(school, name, datetime.strptime(raw, "%Y-%m-%d").date())
+        except ValueError:
+            continue
+    return school
+
+
+@xframe_options_sameorigin
+@admin_required
+@require_GET
+def card_preview(request):
+    school = _preview_school(request)
+    return render(
+        request,
+        "students/card.html",
+        card_page_context(
+            student=PreviewStudent(),
+            enrollment=preview_enrollment(),
+            back_url=f"{reverse('core:settings')}#card",
+            is_preview=True,
+            school=school,
+            is_embed=request.GET.get("embed") == "1",
+        ),
+    )
 
 
 @admin_required

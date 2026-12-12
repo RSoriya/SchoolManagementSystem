@@ -1,11 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %}
+  <div class="flex items-start gap-6">
+    <aside class="sticky top-0 hidden w-52 shrink-0 lg:block">
+      <nav class="space-y-1" aria-label="ការកំណត់">
+        <a href="#school" class="nav-link">ព័ត៌មានសាលា</a>
+        <a href="#card" class="nav-link">កាតសិស្ស</a>
+        <a href="#alerts" class="nav-link">ការជូនដំណឹង</a>
+        <a href="#telegram" class="nav-link">Telegram</a>
+        <a href="#methods" class="nav-link">វិធីបង់ប្រាក់</a>
+        <a href="#backup" class="nav-link">បម្រុងទុក</a>
+      </nav>
+    </aside>
+    <div class="min-w-0 flex-1 space-y-5">
+      <nav class="flex gap-2 overflow-x-auto lg:hidden" aria-label="ការកំណត់">
+        <a href="#school" class="btn-quiet shrink-0">ព័ត៌មានសាលា</a>
+        <a href="#card" class="btn-quiet shrink-0">កាតសិស្ស</a>
+        <a href="#alerts" class="btn-quiet shrink-0">ការជូនដំណឹង</a>
+        <a href="#telegram" class="btn-quiet shrink-0">Telegram</a>
+        <a href="#methods" class="btn-quiet shrink-0">វិធីបង់</a>
+        <a href="#backup" class="btn-quiet shrink-0">បម្រុងទុក</a>
+      </nav>
   <form method="post" enctype="multipart/form-data" id="settings-form" class="space-y-5" novalidate>
     {% csrf_token %}
 
     <div class="page-toolbar">
-      <p class="px-2 text-sm font-semibold text-slate-500">ព័ត៌មានសាលា · Telegram · Backup</p>
+      <p class="px-2 text-sm font-semibold text-slate-500">ព័ត៌មានសាលា · កាតសិស្ស · Telegram · Backup</p>
       <button type="submit" class="btn-primary">រក្សាទុកការកំណត់</button>
     </div>
 
@@ -16,10 +36,10 @@
     {% endif %}
 
     <div class="grid gap-5 xl:grid-cols-2">
-      <section class="panel p-6 xl:col-span-2">
+      <section id="school" class="panel scroll-mt-6 p-6 xl:col-span-2">
         <div class="mb-5">
           <h2 class="text-lg font-bold text-slate-900">ព័ត៌មានសាលា</h2>
-          <p class="mt-1 text-sm text-slate-500">ឈ្មោះ និងនិមិត្តសញ្ញាបង្ហាញលើបង្កាន់ដៃ និងម៉ឺនុយ។</p>
+          <p class="mt-1 text-sm text-slate-500">ឈ្មោះ និងនិមិត្តសញ្ញាបង្ហាញលើបង្កាន់ដៃ ម៉ឺនុយ និងកាតសិស្ស។</p>
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
           <div class="sm:col-span-2">
@@ -45,7 +65,45 @@
         </div>
       </section>
 
-      <section class="panel p-6">
+      <section id="card" class="panel scroll-mt-6 p-6 xl:col-span-2">
+        <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">កាតសិស្ស</h2>
+            <p class="mt-1 text-sm text-slate-500">ព័ត៌មានខាងក្រោយកាត។ អាសយដ្ឋាន និងទូរសព្ទយកពីផ្នែកព័ត៌មានសាលា។</p>
+          </div>
+          <button type="button" class="btn-secondary" data-card-preview-open>មើលកាត</button>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="{{ form.tagline.id_for_label }}">{{ form.tagline.label }}</label>
+            {{ form.tagline }}
+            <p class="mt-2 text-sm text-slate-500">បង្ហាញនៅក្រោមឈ្មោះសាលា នៅក្បាលកាត។</p>
+            {% for error in form.tagline.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="{{ form.page.id_for_label }}">{{ form.page.label }}</label>
+            {{ form.page }}
+            {% for error in form.page.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="{{ form.card_start_date.id_for_label }}">{{ form.card_start_date.label }}</label>
+            {{ form.card_start_date }}
+            {% for error in form.card_start_date.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="{{ form.card_end_date.id_for_label }}">{{ form.card_end_date.label }}</label>
+            {{ form.card_end_date }}
+            {% for error in form.card_end_date.errors %}<p class="mt-1.5 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section id="alerts" class="panel scroll-mt-6 p-6">
         <div class="mb-5">
           <h2 class="text-lg font-bold text-slate-900">ការជូនដំណឹងថ្ងៃផុតកំណត់</h2>
           <p class="mt-1 text-sm text-slate-500">ផ្ញើទៅ Admin chat តែប៉ុណ្ណោះ។ មិនមាន SMS ឬអ៊ីមែល។</p>
@@ -67,7 +125,7 @@
         </div>
       </section>
 
-      <section class="panel flex flex-col p-6">
+      <section id="telegram" class="panel scroll-mt-6 flex flex-col p-6">
         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Telegram · Admin chat</h2>
@@ -110,7 +168,8 @@
 
   <div
     data-resource-modals
-    class="panel mt-5 overflow-hidden"
+    id="methods"
+    class="panel scroll-mt-6 overflow-hidden"
     data-create-url="{{ method_create_url }}"
     data-add-title="បន្ថែមវិធីបង់ប្រាក់"
     data-edit-title="កែវិធីបង់ប្រាក់"
@@ -199,7 +258,7 @@
     </div>
   </div>
 
-  <div class="mt-5 grid gap-5 xl:grid-cols-2">
+  <div class="grid gap-5 xl:grid-cols-2">
     <section class="panel overflow-hidden">
       <div class="border-b border-slate-100 px-5 py-4">
         <h2 class="font-bold text-slate-900">ប្រវត្តិ Telegram ថ្មីៗ</h2>
@@ -250,7 +309,7 @@
       </div>
     </section>
 
-    <section class="panel overflow-hidden">
+    <section id="backup" class="panel scroll-mt-6 overflow-hidden">
       <div class="border-b border-slate-100 px-5 py-4">
         <h2 class="font-bold text-slate-900">បម្រុងទុកទិន្នន័យ</h2>
         <p class="mt-1 text-sm text-slate-500">Backup រាល់ថ្ងៃ · រក្សាទុក {{ backup_keep_days }} ថ្ងៃ។ Restore ត្រូវសាកល្បងមុន deploy។</p>
@@ -284,4 +343,46 @@
       <p class="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">ពាក្យបញ្ជា៖ <code>python manage.py backup_database --verify</code></p>
     </section>
   </div>
+    </div>
+  </div>
+
+  <div data-modal="card-preview-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="card-preview-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" style="width: min(1120px, 100%); max-width: 1120px; padding: 16px 16px 12px;">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 id="card-preview-title" class="text-lg font-bold text-slate-900">កាតសិស្ស</h2>
+        <div class="flex gap-2">
+          <button type="button" class="btn-primary" data-card-print>បោះពុម្ព</button>
+          <button type="button" class="btn-secondary" data-modal-close>បិទ</button>
+        </div>
+      </div>
+      <iframe data-card-frame title="កាតសិស្ស" class="w-full rounded-2xl border-0" style="height: min(78vh, 760px); background: #e8eef8;"></iframe>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (() => {
+      const openButton = document.querySelector("[data-card-preview-open]");
+      const modal = document.querySelector('[data-modal="card-preview-modal"]');
+      const frame = modal?.querySelector("[data-card-frame]");
+      const form = document.getElementById("settings-form");
+      if (!openButton || !modal || !frame || !form) return;
+      const fields = ["school_name", "tagline", "address", "phone", "email", "page", "card_start_date", "card_end_date"];
+      openButton.addEventListener("click", () => {
+        const params = new URLSearchParams({ embed: "1" });
+        fields.forEach((name) => {
+          const field = form.querySelector(`[name="${name}"]`);
+          if (field) params.set(name, field.value);
+        });
+        frame.src = "{% url 'core:card_preview' %}?" + params.toString();
+        modal.classList.add("is-open");
+        document.body.classList.add("overflow-hidden");
+      });
+      modal.querySelector("[data-card-print]")?.addEventListener("click", () => {
+        frame.contentWindow?.print();
+      });
+    })();
+  </script>
 {% endblock %}

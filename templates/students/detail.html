@@ -14,9 +14,14 @@
         <p class="text-sm text-slate-500">{{ student.name_en }} · {{ student.get_gender_display }}</p>
       </div>
     </div>
-    {% if can.change_student %}
-    <a href="{% url 'students:list' %}?edit={{ student.pk }}" class="btn-secondary">កែព័ត៌មាន</a>
-    {% endif %}
+    <div class="flex flex-wrap gap-2">
+      {% if can.print_card %}
+      <button type="button" class="btn-primary" data-student-card-open data-card-url="{% url 'students:card' student.student_id %}?embed=1">បោះពុម្ពកាត</button>
+      {% endif %}
+      {% if can.change_student %}
+      <a href="{% url 'students:list' %}?edit={{ student.pk }}" class="btn-secondary">កែព័ត៌មាន</a>
+      {% endif %}
+    </div>
   </div>
 
   <section class="panel p-6">
@@ -313,4 +318,39 @@
     </div>
   </section>
   {% endif %}
+
+  {% if can.print_card %}
+  <div data-modal="student-card-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="student-card-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" style="width: min(1120px, 100%); max-width: 1120px; padding: 16px 16px 12px;">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 id="student-card-title" class="text-lg font-bold text-slate-900">កាតសិស្ស</h2>
+        <div class="flex gap-2">
+          <button type="button" class="btn-primary" data-student-card-print>បោះពុម្ព</button>
+          <button type="button" class="btn-secondary" data-modal-close>បិទ</button>
+        </div>
+      </div>
+      <iframe data-student-card-frame title="កាតសិស្ស" class="w-full rounded-2xl border-0" style="height: min(78vh, 760px); background: #e8eef8;"></iframe>
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (() => {
+      const openButton = document.querySelector("[data-student-card-open]");
+      const modal = document.querySelector('[data-modal="student-card-modal"]');
+      const frame = modal?.querySelector("[data-student-card-frame]");
+      if (!openButton || !modal || !frame) return;
+      openButton.addEventListener("click", () => {
+        frame.src = openButton.dataset.cardUrl;
+        modal.classList.add("is-open");
+        document.body.classList.add("overflow-hidden");
+      });
+      modal.querySelector("[data-student-card-print]")?.addEventListener("click", () => {
+        frame.contentWindow?.print();
+      });
+    })();
+  </script>
 {% endblock %}

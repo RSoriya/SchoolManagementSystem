@@ -4,9 +4,16 @@ from django.db import models
 
 class SchoolSettings(models.Model):
     school_name = models.CharField("ឈ្មោះសាលា", max_length=200)
+    tagline = models.CharField("ចំណងជើងរង", max_length=150, blank=True)
     address = models.CharField("អាសយដ្ឋាន", max_length=255, blank=True)
     phone = models.CharField("លេខទូរសព្ទ", max_length=50, blank=True)
+    email = models.EmailField("អ៊ីមែល", blank=True)
+    page = models.CharField("ទំព័រ", max_length=200, blank=True)
     logo = models.ImageField("និមិត្តសញ្ញា", upload_to="school/", blank=True)
+    director_name = models.CharField("ឈ្មោះនាយក", max_length=150, blank=True)
+    director_signature = models.ImageField("ហត្ថលេខានាយក", upload_to="school/signatures/", blank=True)
+    card_start_date = models.DateField("ថ្ងៃចាប់ផ្តើមកាត", null=True, blank=True)
+    card_end_date = models.DateField("ថ្ងៃផុតកំណត់កាត", null=True, blank=True)
     reminder_days_before_due = models.PositiveSmallIntegerField(
         "ជូនដំណឹងមុនថ្ងៃផុតកំណត់ (ថ្ងៃ)",
         default=3,

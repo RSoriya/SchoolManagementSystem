@@ -7,6 +7,7 @@ app_name = "core"
 urlpatterns = [
     path("healthz/", views.healthz, name="healthz"),
     path("settings/", views.school_settings, name="settings"),
+    path("settings/card/", views.card_preview, name="card_preview"),
     path("settings/methods/new/", views.payment_method_create, name="payment_method_create"),
     path("settings/methods/<int:pk>/edit/", views.payment_method_edit, name="payment_method_edit"),
     path("settings/methods/<int:pk>/delete/", views.payment_method_delete, name="payment_method_delete"),

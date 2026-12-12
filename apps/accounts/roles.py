@@ -185,6 +185,7 @@ def capability_map(user):
         "add_teacher": is_school_admin(user) or is_cashier(user),
         "view_audit": is_school_admin(user),
         "manage_settings": is_school_admin(user),
+        "print_card": is_school_admin(user) or is_cashier(user),
     }
 
 

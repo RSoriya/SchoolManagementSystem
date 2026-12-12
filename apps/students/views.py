@@ -1,12 +1,13 @@
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.permissions import permission_required
-from apps.accounts.roles import user_has_perm
+from apps.accounts.roles import is_cashier, is_school_admin, user_has_perm
 from apps.accounts.scoping import get_visible_student, visible_classes, visible_enrollments, visible_students
 from apps.academics.attendance import student_attendance_counts, student_attendance_history
 from apps.academics.forms import TransferEnrollmentForm
@@ -18,6 +19,7 @@ from apps.audit.services import log_event
 from apps.billing.services import PAYABLE_STATUSES, attach_period_balances
 from apps.core.pagination import extra_query, paginate, per_page_value
 
+from .cards import active_enrollment, card_page_context
 from .forms import StudentForm
 from .models import Student
 from .payloads import student_payload
@@ -129,6 +131,25 @@ def student_detail(request, student_id):
         ),
     }
     return render(request, "students/detail.html", context)
+
+
+@xframe_options_sameorigin
+@permission_required("students.view_student")
+@require_GET
+def student_card(request, student_id):
+    if not (is_school_admin(request.user) or is_cashier(request.user)):
+        raise PermissionDenied
+    student = get_visible_student(request.user, student_id=student_id)
+    return render(
+        request,
+        "students/card.html",
+        card_page_context(
+            student=student,
+            enrollment=active_enrollment(student),
+            back_url=student.get_absolute_url(),
+            is_embed=request.GET.get("embed") == "1",
+        ),
+    )
 
 
 @permission_required("students.change_student")

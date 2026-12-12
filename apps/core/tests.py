@@ -230,6 +230,32 @@ class BackupTests(TestCase):
         self.assertContains(response, "បានរក្សាទុកការកំណត់សាលា។")
         self.assertContains(response, "data-toast")
         self.assertContains(response, "toast-stack")
+        self.assertContains(response, "កាតសិស្ស")
+        self.assertContains(response, 'href="#card"')
+        self.assertContains(response, "data-card-preview-open")
+        self.assertContains(response, 'data-modal="card-preview-modal"')
+
+    def test_card_preview_uses_settings(self):
+        user = get_user_model().objects.create_user(username="admin", password="secure-test-password")
+        self.client.force_login(user)
+        from apps.core.services import get_school_settings
+
+        school = get_school_settings()
+        school.page = "facebook.com/puit"
+        school.save()
+        response = self.client.get(reverse("core:card_preview"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "សុខ វិរៈ")
+        self.assertContains(response, "facebook.com/puit")
+        self.assertContains(response, "បោះពុម្ពកាត")
+        self.assertNotContains(response, "នាយក")
+        preview = self.client.get(
+            reverse("core:card_preview"),
+            {"embed": "1", "email": "card@school.test", "card_start_date": "2026-09-01"},
+        )
+        self.assertContains(preview, "card@school.test")
+        self.assertContains(preview, "០១ កញ្ញា ២០២៦")
+        self.assertNotContains(preview, "បោះពុម្ពកាត")
 
 
 class HealthzTests(TestCase):

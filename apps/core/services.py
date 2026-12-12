@@ -27,3 +27,27 @@ def allocate_receipt_number(when=None):
 
 def get_school_settings():
     return SchoolSettings.get_solo()
+
+
+_KHMER_MONTHS = (
+    "មករា",
+    "កុម្ភៈ",
+    "មីនា",
+    "មេសា",
+    "ឧសភា",
+    "មិថុនា",
+    "កក្កដា",
+    "សីហា",
+    "កញ្ញា",
+    "តុលា",
+    "វិច្ឆិកា",
+    "ធ្នូ",
+)
+_KHMER_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
+
+
+def format_khmer_date(value):
+    if not value:
+        return "—"
+    text = f"{value.day:02d} {_KHMER_MONTHS[value.month - 1]} {value.year}"
+    return text.translate(_KHMER_DIGITS)

@@ -8,8 +8,10 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.roles import assign_role
 from apps.academics.models import Course, CourseClass, Enrollment
 from apps.academics.services import enroll_student, transfer_enrollment
+from apps.core.services import get_school_settings
 from apps.students.models import Student
 
 
@@ -164,3 +166,65 @@ class StudentAndEnrollmentTests(TestCase):
         with self.assertRaises(ProtectedError):
             student.delete()
         self.assertTrue(Enrollment.objects.filter(pk=enrollment.pk).exists())
+
+    def test_student_card_shows_both_sides(self):
+        school = get_school_settings()
+        school.school_name = "PU IT"
+        school.address = "ផ្លូវ ២៧១ ភ្នំពេញ"
+        school.phone = "023 000 000"
+        school.email = "info@puit.edu.kh"
+        school.page = "facebook.com/puit"
+        school.card_start_date = date(2026, 9, 1)
+        school.card_end_date = date(2027, 8, 31)
+        school.save()
+        student = Student.objects.create(
+            name_kh="សុខា",
+            name_en="Sokha",
+            gender=Student.Gender.MALE,
+            phone="012345678",
+        )
+        enroll_student(student, self.class_morning, user=self.user)
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("students:card", args=[student.student_id]))
+        self.assertEqual(response.status_code, 200)
+        detail = self.client.get(student.get_absolute_url())
+        self.assertContains(detail, "data-student-card-open")
+        self.assertContains(detail, "student-card-modal")
+        self.assertContains(response, "ខាងមុខ")
+        self.assertContains(response, "ខាងក្រោយ")
+        self.assertContains(response, student.student_id)
+        self.assertContains(response, "English Level 1 – Morning")
+        self.assertContains(response, "អាសយដ្ឋាន")
+        self.assertNotContains(response, "នាយក")
+        self.assertContains(response, "card-mark")
+        self.assertContains(response, "ថ្ងៃចាប់ផ្តើម")
+        self.assertContains(response, "០១ កញ្ញា ២០២៦")
+        self.assertNotContains(response, "QR")
+
+    def test_cashier_can_open_embedded_card_with_photo(self):
+        cashier = get_user_model().objects.create_user(username="card_cashier")
+        assign_role(cashier, "Cashier")
+        student = Student.objects.create(
+            name_kh="សុខា", name_en="Sokha", gender=Student.Gender.MALE,
+            phone="012345678", photo="students/test-card.jpg",
+        )
+        url = reverse("students:card", args=[student.student_id])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(cashier)
+        response = self.client.get(url, {"embed": "1"})
+        self.assertContains(response, student.photo.url)
+        self.assertEqual(response["X-Frame-Options"], "SAMEORIGIN")
+        self.assertNotContains(response, "បោះពុម្ពកាត")
+
+    def test_teacher_cannot_open_student_card(self):
+        teacher = get_user_model().objects.create_user(username="teacher", password="secure-test-password")
+        assign_role(teacher, "Teacher")
+        student = Student.objects.create(
+            name_kh="សុខា",
+            name_en="Sokha",
+            gender=Student.Gender.MALE,
+            phone="012345678",
+        )
+        self.client.force_login(teacher)
+        response = self.client.get(reverse("students:card", args=[student.student_id]))
+        self.assertEqual(response.status_code, 403)

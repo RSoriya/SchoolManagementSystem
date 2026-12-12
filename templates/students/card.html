@@ -1,0 +1,267 @@
+{% load static %}
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} · {{ school.school_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body { margin: 0; background: #e8eef8; font-family: "Kantumruy Pro", "Noto Sans Khmer", sans-serif; }
+    .toolbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; padding: 20px 24px 0; }
+    .pair { display: flex; justify-content: center; align-items: flex-start; gap: 28px; flex-wrap: wrap; padding: 20px 24px 40px; }
+    .side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .side-label { margin: 0; color: #1e3a8a; font-size: 14px; font-weight: 700; }
+    .card-scale { width: 420px; height: 714px; }
+    .card {
+      width: 591px; height: 1004px; border-radius: 36px; overflow: hidden; position: relative;
+      transform: scale(0.71066); transform-origin: top left;
+    }
+    {% if is_embed %}
+    .pair { gap: 16px; padding: 8px 8px 16px; }
+    .card-scale { width: 340px; height: 578px; }
+    .card { transform: scale(0.5753); transform-origin: top left; }
+    {% endif %}
+    .front {
+      color: #fff;
+      background:
+        radial-gradient(90% 28% at 110% 0%, rgba(96, 165, 250, 0.42), transparent 55%),
+        radial-gradient(70% 22% at -8% 16%, rgba(37, 99, 235, 0.55), transparent 50%),
+        linear-gradient(180deg, #0b1f6e 0 318px, #f4f7fb 318px);
+      box-shadow: 0 24px 60px rgba(15, 35, 90, 0.28);
+    }
+    .front::before, .front::after {
+      content: ""; position: absolute; left: -28%; right: -28%; border-radius: 50%; pointer-events: none;
+    }
+    .front::before { top: 286px; height: 96px; background: #1d4ed8; }
+    .front::after { top: 328px; height: 78px; background: #60a5fa; }
+    .front .inner {
+      position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center;
+      padding: 28px 28px 32px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #fff;
+      padding: 5px;
+      box-shadow: 0 0 0 3px #fff;
+    }
+    .logo-fallback {
+      display: grid; place-items: center; color: #fff; font-size: 28px; font-weight: 700;
+    }
+    .school { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.1; }
+    .tagline { margin: 4px 0 0; font-size: 16px; font-weight: 600; opacity: 0.95; line-height: 1.25; }
+    .front h1 { margin: 16px 0 0; font-size: 40px; line-height: 1.05; font-weight: 700; }
+    .en-title { margin: 2px 0 0; font-size: 22px; font-weight: 700; letter-spacing: 0.04em; }
+    .photo {
+      margin-top: 26px; width: 168px; height: 252px; flex-shrink: 0; border-radius: 8px; background: #dbeafe;
+      border: 6px solid #fff; box-shadow: 0 10px 24px rgba(15, 35, 90, 0.16);
+      display: grid; place-items: center; color: #1d4ed8; font-size: 48px; font-weight: 700;
+      object-fit: cover;
+    }
+    .name-kh { margin: 18px 0 0; color: #1d4ed8; font-size: 34px; font-weight: 700; line-height: 1.15; text-align: center; }
+    .name-en { margin: 0; color: #1e3a8a; font-size: 22px; font-weight: 700; }
+    table { width: 100%; margin-top: 18px; border-collapse: separate; border-spacing: 0 7px; color: #0f172a; }
+    td { background: #e8eef6; padding: 11px 14px; font-size: 20px; font-weight: 700; }
+    td:first-child { border-radius: 10px 0 0 10px; color: #1e3a8a; width: 32%; }
+    td:nth-child(2) { text-align: center; font-weight: 600; }
+    td:last-child { border-radius: 0 10px 10px 0; text-align: right; color: #1e3a8a; width: 26%; }
+    .back { background: #fff; color: #0f172a; box-shadow: 0 24px 60px rgba(15, 35, 90, 0.22); display: flex; flex-direction: column; }
+    .back-banner {
+      margin: 22px 28px 0; background: #3b82f6; color: #fff; text-align: center; font-size: 26px; font-weight: 700;
+      padding: 10px 12px; border-radius: 4px;
+    }
+    .info { padding: 28px 40px 0; font-size: 22px; line-height: 1.55; }
+    .info h2 { margin: 0 0 12px; font-size: 26px; font-weight: 700; }
+    .info ul {
+      display: grid;
+      grid-template-columns: max-content auto minmax(0, 1fr);
+      column-gap: 0.45em;
+      row-gap: 10px;
+      margin: 0;
+      padding: 0 0 0 1.15em;
+      list-style: disc;
+    }
+    .info li {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      margin: 0;
+      align-items: baseline;
+    }
+    .mark {
+      margin: auto;
+      display: grid;
+      place-items: center;
+      padding: 8px 0 4px;
+    }
+    .mark img, .mark-fallback {
+      width: 230px;
+      height: 230px;
+      border-radius: 0;
+      object-fit: contain;
+      background: transparent;
+    }
+    .mark-fallback {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 72px;
+      font-weight: 700;
+    }
+    .dates {
+      margin-top: 0;
+      padding: 0 48px 22px;
+      font-size: 22px;
+      font-weight: 700;
+      display: grid;
+      grid-template-columns: max-content auto minmax(0, 1fr);
+      column-gap: 0.4em;
+      row-gap: 8px;
+    }
+    .dates p {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      margin: 0;
+      align-items: baseline;
+    }
+    .footer {
+      position: relative; height: 148px; background: #3b82f6; color: #fff; overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 18px;
+    }
+    .footer::before {
+      content: ""; position: absolute; left: -10%; right: -10%; top: -54px; height: 90px; background: #fff; border-radius: 50%;
+    }
+    .footer-name { position: relative; z-index: 1; }
+    .footer-name strong { display: block; font-size: 28px; line-height: 1.1; }
+    .footer-name span { font-size: 14px; font-weight: 500; }
+    .footer .footer-logo {
+      position: relative;
+      z-index: 1;
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #fff;
+      padding: 6px;
+      box-shadow: 0 0 0 3px #fff;
+    }
+    .info li span:last-child, .name-en, td { overflow-wrap: anywhere; }
+    @media print {
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card-scale { overflow: hidden; }
+      .side:last-child { break-after: auto; }
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .pair { display: block; padding: 0; }
+      .side { break-after: page; }
+      .side-label { display: none; }
+      .card-scale { width: 105mm; height: 178.4mm; }
+      .card { transform: scale(0.6715); box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  {% if not is_embed %}
+  <div class="toolbar no-print">
+    <a href="{{ back_url }}" class="btn-secondary">← {% if is_preview %}ការកំណត់{% else %}សិស្ស{% endif %}</a>
+    <button type="button" class="btn-primary" onclick="window.print()">បោះពុម្ពកាត</button>
+  </div>
+  {% if is_preview %}
+    <p class="no-print" style="max-width:1100px;margin:8px auto 0;padding:0 24px;color:#64748b;font-size:14px;">គម្រូនេះប្រើឈ្មោះសិស្សឧទាហរណ៍។ ព័ត៌មានសាលា យកពីការកំណត់កាត។</p>
+  {% endif %}
+  {% endif %}
+
+  <div class="pair">
+    <section class="side">
+      <p class="side-label">ខាងមុខ</p>
+      <div class="card-scale">
+        <article class="card front">
+          <div class="inner">
+            <div class="brand">
+              {% if school.logo %}
+                <img class="logo" src="{{ school.logo.url }}" alt="">
+              {% else %}
+                <span class="logo logo-fallback">S</span>
+              {% endif %}
+              <div>
+                <p class="school">{{ school.school_name }}</p>
+                {% if school.tagline %}<p class="tagline">{{ school.tagline }}</p>{% endif %}
+              </div>
+            </div>
+            <h1>កាតសិស្ស</h1>
+            <p class="en-title">STUDENT ID</p>
+            {% if student.photo %}
+              <img class="photo" src="{{ student.photo.url }}" alt="">
+            {% else %}
+              <div class="photo">{{ student.initials }}</div>
+            {% endif %}
+            <p class="name-kh">{{ student.name_kh }}</p>
+            <p class="name-en">{{ student.name_en }}</p>
+            <table>
+              <tr><td>STUDENT ID</td><td>{{ student.student_id }}</td><td>លេខសម្គាល់</td></tr>
+              <tr>
+                <td>CLASS</td>
+                <td>{% if enrollment %}{{ enrollment.course_class.name }}{% else %}—{% endif %}</td>
+                <td>ថ្នាក់</td>
+              </tr>
+              <tr>
+                <td>COURSE</td>
+                <td>{% if enrollment %}{{ enrollment.course_class.course.name_kh|default:enrollment.course_class.course.name }}{% else %}—{% endif %}</td>
+                <td>វគ្គ</td>
+              </tr>
+              <tr><td>GENDER</td><td>{{ student.get_gender_display }}</td><td>ភេទ</td></tr>
+              <tr><td>PHONE</td><td>{{ student.phone|default:"—" }}</td><td>ទូរសព្ទ</td></tr>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="side">
+      <p class="side-label">ខាងក្រោយ</p>
+      <div class="card-scale">
+        <article class="card back">
+          <div class="back-banner">កាតសិស្ស</div>
+          <div class="info">
+            <ul>
+              <li><span>អាសយដ្ឋាន</span><span>៖</span><span>{{ school.address|default:"—" }}</span></li>
+              <li><span>ទូរសព្ទ</span><span>៖</span><span>{{ school.phone|default:"—" }}</span></li>
+              <li><span>អ៊ីមែល</span><span>៖</span><span>{{ school.email|default:"—" }}</span></li>
+              <li><span>ទំព័រ</span><span>៖</span><span>{{ school.page|default:"—" }}</span></li>
+            </ul>
+          </div>
+          <div class="mark card-mark">
+            {% if school.logo %}
+              <img src="{{ school.logo.url }}" alt="">
+            {% else %}
+              <span class="mark-fallback">S</span>
+            {% endif %}
+          </div>
+          <div class="dates">
+            <p><span>ថ្ងៃចាប់ផ្តើម</span><span>៖</span><span>{{ card_start }}</span></p>
+            <p><span>ថ្ងៃផុតកំណត់</span><span>៖</span><span>{{ card_end }}</span></p>
+          </div>
+          <div class="footer">
+            <div class="footer-name">
+              <strong>{{ school.school_name }}</strong>
+              {% if school.tagline %}<span>{{ school.tagline }}</span>{% endif %}
+            </div>
+            {% if school.logo %}
+              <img class="footer-logo" src="{{ school.logo.url }}" alt="">
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

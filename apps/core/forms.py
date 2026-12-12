@@ -66,9 +66,14 @@ class SchoolSettingsForm(forms.ModelForm):
         model = SchoolSettings
         fields = [
             "school_name",
+            "tagline",
             "address",
             "phone",
+            "email",
+            "page",
             "logo",
+            "card_start_date",
+            "card_end_date",
             "reminder_days_before_due",
             "overdue_alert_daily",
             "telegram_bot_token",
@@ -76,12 +81,25 @@ class SchoolSettingsForm(forms.ModelForm):
         ]
         widgets = {
             "school_name": forms.TextInput(attrs=INPUT_ATTRS),
+            "tagline": forms.TextInput(attrs={**INPUT_ATTRS, "placeholder": "Technology & Education"}),
             "address": forms.TextInput(attrs=INPUT_ATTRS),
             "phone": forms.TextInput(attrs=INPUT_ATTRS),
+            "email": forms.EmailInput(attrs=INPUT_ATTRS),
+            "page": forms.TextInput(attrs={**INPUT_ATTRS, "placeholder": "facebook.com/…"}),
             "logo": LogoInput(attrs={"accept": "image/*", "class": "settings-file"}),
+            "card_start_date": forms.DateInput(attrs={**INPUT_ATTRS, "type": "date"}),
+            "card_end_date": forms.DateInput(attrs={**INPUT_ATTRS, "type": "date"}),
             "reminder_days_before_due": forms.NumberInput(attrs={**INPUT_ATTRS, "min": "1", "max": "30"}),
             "telegram_admin_chat_id": forms.TextInput(attrs=INPUT_ATTRS),
         }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("card_start_date")
+        end = cleaned.get("card_end_date")
+        if start and end and end < start:
+            self.add_error("card_end_date", "ថ្ងៃផុតកំណត់ត្រូវនៅក្រោយថ្ងៃចាប់ផ្តើម។")
+        return cleaned
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
